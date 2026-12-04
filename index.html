@@ -317,7 +317,9 @@ function reasonOrder(m){
 
 /* ---------- 判定 ---------- */
 function pickMethod(mid){
-  if(cur.phase!=="method") return;
+
+  if(cur.phase==="reason"){ if(cur.method && cur.method.id===mid) return; }
+  else if(cur.phase!=="method") return;
   const m = cur.q.methods.find(x=>x.id===mid);
   if(cur.triedMethods.has(mid)) return;
   cur.method = m; cur.hint = null;
@@ -391,11 +393,12 @@ function render(){
     let cls = "";
     if(cur.method && cur.method.id===m.id) cls = cur.passed ? "right" : "picked";
     if(cur.triedMethods.has(m.id)) cls = "tried";
-    const dis = cur.phase!=="method" || cur.triedMethods.has(m.id);
+    const dis = (cur.phase!=="method" && cur.phase!=="reason") || cur.triedMethods.has(m.id);
     h += optBtn(LETTERS[i], m.label, cls, `pickMethod('${m.id}')`, dis);
   });
   h += `</div>`;
   if(cur.keepReason && cur.phase==="method") h += `<p class="muted" style="margin:10px 0 0">你選的理由：${esc(cur.keepReason.text)}</p>`;
+  if(cur.phase==="reason") h += `<p class="muted" style="margin:10px 0 0">想換招式？還沒選理由前，可以直接點其他招式。</p>`;
   h += `</section>`;
 
   // 第 2 步：選理由
